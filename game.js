@@ -11,13 +11,14 @@ const reduced = (words, guesses) => Array.from(guesses, (g, i) => g === words[i]
 const strip = (words, guesses) => Array.from(guesses, (g, i) => g !== words[i] ? "·" : g === " " ? " " : "–").join("").trimEnd();
 const right = marks => marks.split("-").length - 1, plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
+const [betty, gpt] = PASSAGES[0].rivals.map(r => right(r[2]));
 function daily(n) { const p = DAILY[n % DAILY.length]; return { ...p, id: "day" + (n + 1), no: n + 1, rivals: [["GPT-2", "GPT-2, 2019", reduced(p.words, p.gpt2), p.gpt2]] }; }
 function start(g) {
   game = g; said = saved[g.id] || ""; word = null; $("text").replaceChildren(); $("end").hidden = true; $("keys").hidden = false; $("say").textContent = "";
   mode(said.length > 0); $("who").textContent = g.rivals[0][0];
   $("intro").replaceChildren(...g.no ? [make("h1", "", `No. ${g.no}`), make("p", "", `Today's passage is ${g.words.length} letters from a detective story. Guess it one letter at a time.`)] : [
-    make("h1", "", "Betty got 89"),
-    make("p", "", "In 1950 Claude Shannon took a detective story off the shelf and had his wife Betty guess it, one letter at a time. She got 89 of 129. GPT-2 gets 83."),
+    make("h1", "", "Avenge Betty"),
+    make("p", "", `In 1950 Claude Shannon took a detective story off the shelf and had his wife Betty guess it, one letter at a time. She got ${betty} of 129. GPT-2 gets ${gpt}.`),
     make("p", "", "Language models are still trained on this game. Same passage, your turn. What's the first letter?")]);
   for (let i = 0; i < said.length; i++) put(i);
   cursor(); count(); if (said.length === g.words.length) finish(); else { scrollTo(0, 0); if (said) document.querySelector(".cur").scrollIntoView({ block: "nearest" }); }
@@ -38,7 +39,7 @@ function count() {
 function guess(l) {
   const i = said.length; if (i >= game.words.length || !$("end").hidden) return;
   const cur = document.querySelector(".cur"), w = cur.parentNode; cur.remove(); if (!w.children.length) w.remove();
-  said += l; saved[game.id] = said; keep(); mode(true); put(i, true); cursor(); count();
+  said += l; saved[game.id] = said; keep(); mode(true); put(i, true); cursor(); count(); $("stop").classList.toggle("look", said.length === 30);
   const real = game.words[i], hit = real === l, [them, , marks, theirs] = game.rivals[0], knew = marks[i] === "-", name = c => c === " " ? "a space" : c;
   $("say").replaceChildren(...hit ? [knew ? "" : theirs ? `Yes. ${them} said ${name(theirs[i])}.` : `Yes. ${them} missed this one.`]
     : ["No, it was ", make("b", "", name(real)), knew ? `. ${them} knew.` : theirs ? `. ${them} said ${name(theirs[i])}.` : `. ${them} missed it too.`]);
@@ -54,19 +55,25 @@ for (const row of ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM", " "]) $("keys").append(
 $("stop").onclick = () => finish();
 addEventListener("keydown", e => { if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || $("keys").hidden) return; const l = e.key.toUpperCase(); if (/^[A-Z ]$/.test(l)) { e.preventDefault(); guess(l); } });
 
+function verdict(me, them, n, part, short) {
+  if (part) return `You got ${me} of ${n}. ` + (me === them ? `So did ${short}.` : `${short} had ${them} by then.`);
+  if (game.no) return `You got ${me}. ` + (me > them ? "You beat GPT-2." : me === them ? "So did GPT-2." : `GPT-2 got ${them}.`);
+  return `You got ${me}. ` + (me > gpt ? "Betty is avenged." : me === gpt ? "So did GPT-2. One more and Betty is avenged." : me === betty ? "So did Betty. GPT-2 got one more." : `Betty got ${betty}, GPT-2 got ${gpt}.`);
+}
 function finish() {
   const n = said.length, part = n < game.words.length, no = game.no, words = game.words.slice(0, n), rivals = game.rivals.map(([a, b, marks, theirs]) => [a, b, marks.slice(0, n), theirs && theirs.slice(0, n)]), mine = reduced(words, said), first = i => words[i] !== " " && (i === 0 || words[i - 1] === " "), of = (marks, test) => Array.from(marks).filter((m, i) => m === "-" && test(i)).length;
   const [short, , theirs] = rivals[0], me = right(mine), them = right(theirs), firsts = Array.from(words).filter((l, i) => first(i)).length, only = of(mine, i => theirs[i] !== "-");
   $("keys").hidden = true; $("say").textContent = ""; mode(false, true);
   const table = make("div", "table", ...[["You", mine, "me"], ...rivals.map(r => [r[1], r[2], ""])].sort((a, b) => right(b[1]) - right(a[1])).map(([name, marks, cls]) => { const bar = make("i"); bar.style.width = 100 * right(marks) / n + "%"; return make("p", cls, make("span", "", name), make("b", "", String(right(marks))), bar); }));
   const post = make("a", "", "Post it"); post.target = "_blank"; post.rel = "noopener";
-  post.href = "https://x.com/intent/post?text=" + encodeURIComponent((`I guessed ${me} of ${part ? "the first " : ""}${n} letters` + (no ? ` in no. ${no}. GPT-2 gets ${them}.` : `. Betty Shannon got ${them} in 1950, GPT-2 gets ${right(rivals[1][2])}.`)) + `\n\n${strip(words, said)}\n`) + "&url=" + encodeURIComponent(HOME);
+  const few = guesses => guesses.slice(0, 27).trim(), shown = no ? strip(words, said) : `I said ${few(said)}\nGPT-2 said ${few(rivals[1][3])}`;
+  post.href = "https://x.com/intent/post?text=" + encodeURIComponent((`I guessed ${me} of ${part ? "the first " : ""}${n} letters` + (no ? ` in no. ${no}. GPT-2 got ${them}.` : `${!part && me > gpt ? " and avenged Betty Shannon. She" : ". Betty Shannon"} got ${them} in 1950, GPT-2 got ${right(rivals[1][2])}.`)) + `\n\n${shown}\n`) + "&url=" + encodeURIComponent(HOME);
   const go = (name, what, cls = "second") => { const b = make("button", cls, name); b.type = "button"; b.onclick = what; return b; }, t = today(), done = id => (saved[id] || "").length > 0, box = make("div", "buttons", post);
   if (part) box.append(go("Keep going", () => start(game)));
   if (no !== t + 1 && !done("day" + (t + 1))) box.append(go("Today's passage", () => start(daily(t)))); if (no) box.append(go("Betty's passage", () => start(PASSAGES[0])));
   let all = 0, mineAll = 0; for (let d = 0; d <= t; d++) { const g = daily(d), s = saved[g.id] || ""; if (s.length === g.words.length) { all += s.length; mineAll += right(reduced(g.words, s)); } }
   const quote = (name, guesses) => make("p", "said", make("i", "", name + " said "), ...Array.from(guesses, (g, i) => g === words[i] ? g : make("b", "", g === " " ? "␣" : g)));
-  $("end").replaceChildren(make("h2", "", part ? `You got ${me} of ${n}. ` + (me === them ? `So did ${short}.` : `${short} had ${them} by then.`) : me > them ? `You got ${me}. You beat ${short}.` : me === them ? `You got ${me}. So did ${short}.` : `You got ${me}. ${short} got ${them}.`), table, quote("You", said), ...rivals.filter(r => r[3]).map(r => quote(r[0], r[3])), box,
+  $("end").replaceChildren(make("h2", "", verdict(me, them, n, part, short)), table, quote("You", said), ...rivals.filter(r => r[3]).map(r => quote(r[0], r[3])), box,
     ...no ? part ? [] : [make("p", "quote", game.text), make("p", "", `${game.from}. Next passage tomorrow.` + (all > n ? ` So far you know ${Math.round(100 * mineAll / all)}% of the letters. Betty's 89 was 69%.` : ""))]
       : [make("p", "", `You knew ${plural(only, "letter", "letters")} that ${short} missed. The first letter of a word is the hard one: you got ${of(mine, first)} of ${firsts}, ${short} got ${of(theirs, first)}.`),
         make("p", "", "You just did what a language model does. In training it sees the text so far, guesses what comes next and is told the answer, trillions of times.")], about());
@@ -76,6 +83,6 @@ function about() {
   const link = (text, url) => { const a = make("a", "", text); a.href = url; return a; };
   return make("div", "about", make("p", "", "Betty Shannon was a mathematician at Bell Labs. She also did much of the wiring for Theseus, the mechanical mouse that learned its way through a maze. The passage is from Raymond Chandler's Pickup on Noon Street. ",
     "Her guesses are on page 54 of ", link("Shannon's paper", "https://archive.org/details/bstj30-1-50"), "."),
-    make("p", "", "GPT-2 is the smallest one, with 124 million parameters. It saw what you saw: letters and spaces. ", link("How we asked it", "https://github.com/ChannelMinusOne/betty"), "."));
+    make("p", "", "GPT-2 is the largest one, with 1.5 billion parameters. It saw what you saw: letters and spaces. ", link("How we asked it", "https://github.com/ChannelMinusOne/betty"), "."));
 }
 { const t = today(), s = saved.betty || ""; start(s.length === PASSAGES[0].words.length ? daily(t) : PASSAGES[0]); }

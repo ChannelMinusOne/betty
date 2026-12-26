@@ -10,11 +10,11 @@ body { margin: 0; min-height: 100dvh; color: var(--cream); font: 18px/1.5 "Couri
   repeating-linear-gradient(91deg, #2a1a0e 0 3px, #2d1c0f 3px 9px, #27180c 9px 14px, #2b1b0e 14px 23px); background-attachment: fixed; }
 header { display: flex; gap: 12px; align-items: center; padding: 18px 24px 0; font-size: 14px; }
 header a { color: var(--dim); text-decoration: none; }
-#stop { margin: -8px -8px -8px auto; padding: 8px; font: inherit; color: var(--dim); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+#stop { margin: -8px -8px -8px auto; padding: 8px; font: inherit; color: var(--dim); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } #stop.look { color: var(--cream); animation: look .5s 3 alternate; } @keyframes look { to { transform: scale(1.25); } }
 .bars { width: 84px; height: 7px; background: linear-gradient(90deg, #c0c0c0 14.3%, #c0c000 0 28.6%, #00c0c0 0 42.9%, #00c000 0 57.1%, #c000c0 0 71.4%, #c00000 0 85.7%, #4040c0 0); }
 main { max-width: 760px; margin: 0 auto; padding: 14px 20px 40px; }
 h1 { font-size: 34px; line-height: 1.1; margin: 10px 0 10px; }
-#intro p { margin: 0 0 10px; }
+#intro p { margin: 0 0 10px; } .going #intro { display: none; }
 a { color: inherit; text-underline-offset: 3px; }
 #paper { background: linear-gradient(168deg, #fbf2dc, var(--paper) 40%, #e4d3ae); color: var(--ink); border-radius: 3px; padding: 14px 20px 18px; min-height: 178px; margin-top: 16px; box-shadow: 0 1px 0 #fff8 inset, 0 18px 40px #000a; }
 #score { display: flex; gap: 22px; margin: 0 0 12px; font-size: 15px; border-bottom: 1px solid #24201020; padding-bottom: 8px; }
@@ -56,7 +56,6 @@ a { color: inherit; text-underline-offset: 3px; }
   header { padding: 12px 16px 0; } main { padding: 8px 12px 20px; }
   h1 { font-size: 28px; } body { font-size: 16.5px; }
   #paper { padding: 10px 14px 14px; min-height: 104px; margin-top: 8px; } #text { row-gap: 9px; }
-  .going #intro { display: none; }
   .playing { height: 100dvh; overflow: hidden; display: flex; flex-direction: column; } /* the keys stay where they are, the paper scrolls */
   .playing main { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; padding-bottom: max(14px, env(safe-area-inset-bottom)); }
   .playing #paper { flex: 0 1 auto; display: flex; flex-direction: column; } .playing #text { overflow-y: auto; min-height: 0; } .playing #score, .playing #say, .playing #keys { flex: none; } .playing #keys { margin-top: auto; }
