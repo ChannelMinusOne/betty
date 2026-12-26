@@ -12,9 +12,10 @@ const strip = (words, guesses) => Array.from(guesses, (g, i) => g !== words[i] ?
 const right = marks => marks.split("-").length - 1, plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 const [betty, gpt] = PASSAGES[0].rivals.map(r => right(r[2]));
-function daily(n) { const p = DAILY[n % DAILY.length]; return { ...p, id: "day" + (n + 1), no: n + 1, rivals: [["GPT-2", "GPT-2, 2019", reduced(p.words, p.gpt2), p.gpt2]] }; }
+// Shannon counted the space after the last word, so Betty's passage has it. A daily one ends with its last letter.
+function daily(n) { const p = DAILY[n % DAILY.length], words = p.words.trimEnd(), theirs = p.gpt2.slice(0, words.length); return { ...p, words, id: "day" + (n + 1), no: n + 1, rivals: [["GPT-2", "GPT-2, 2019", reduced(words, theirs), theirs]] }; }
 function start(g) {
-  game = g; said = saved[g.id] || ""; word = null; $("text").replaceChildren(); $("end").hidden = true; $("keys").hidden = false; $("say").textContent = "";
+  game = g; said = (saved[g.id] || "").slice(0, g.words.length); word = null; $("text").replaceChildren(); $("end").hidden = true; $("keys").hidden = false; $("say").textContent = "";
   mode(said.length > 0); $("who").textContent = g.rivals[0][0];
   $("intro").replaceChildren(...g.no ? [make("h1", "", `No. ${g.no}`), make("p", "", `Today's passage is ${g.words.length} letters from a detective story. Guess it one letter at a time.`)] : [
     make("h1", "", "Avenge Betty"),
@@ -43,6 +44,7 @@ function guess(l) {
   const real = game.words[i], hit = real === l, [them, , marks, theirs] = game.rivals[0], knew = marks[i] === "-", name = c => c === " " ? "a space" : c;
   $("say").replaceChildren(...hit ? [knew ? "" : theirs ? `Yes. ${them} said ${name(theirs[i])}.` : `Yes. ${them} missed this one.`]
     : ["No, it was ", make("b", "", name(real)), knew ? `. ${them} knew.` : theirs ? `. ${them} said ${name(theirs[i])}.` : `. ${them} missed it too.`]);
+  if (said.length === game.words.length - 1 && game.words.endsWith(" ")) $("say").append(" One left: Shannon counted the space after the last word.");
   flash(l, hit ? "yes" : "no"); if (!hit) flash(real, "yes");
   if (said.length === game.words.length) setTimeout(finish, 600); else document.querySelector(".cur").scrollIntoView({ block: "nearest" });
 }
@@ -71,7 +73,7 @@ function finish() {
   const go = (name, what, cls = "second") => { const b = make("button", cls, name); b.type = "button"; b.onclick = what; return b; }, t = today(), done = id => (saved[id] || "").length > 0, box = make("div", "buttons", post);
   if (part) box.append(go("Keep going", () => start(game)));
   if (no !== t + 1 && !done("day" + (t + 1))) box.append(go("Today's passage", () => start(daily(t)))); if (no) box.append(go("Betty's passage", () => start(PASSAGES[0])));
-  let all = 0, mineAll = 0; for (let d = 0; d <= t; d++) { const g = daily(d), s = saved[g.id] || ""; if (s.length === g.words.length) { all += s.length; mineAll += right(reduced(g.words, s)); } }
+  let all = 0, mineAll = 0; for (let d = 0; d <= t; d++) { const g = daily(d), s = (saved[g.id] || "").slice(0, g.words.length); if (s.length === g.words.length) { all += s.length; mineAll += right(reduced(g.words, s)); } }
   const quote = (name, guesses) => make("p", "said", make("i", "", name + " said "), ...Array.from(guesses, (g, i) => g === words[i] ? g : make("b", "", g === " " ? "␣" : g)));
   $("end").replaceChildren(make("h2", "", verdict(me, them, n, part, short)), table, quote("You", said), ...rivals.filter(r => r[3]).map(r => quote(r[0], r[3])), box,
     ...no ? part ? [] : [make("p", "quote", game.text), make("p", "", `${game.from}. Next passage tomorrow.` + (all > n ? ` So far you know ${Math.round(100 * mineAll / all)}% of the letters. Betty's 89 was 69%.` : ""))]
@@ -81,7 +83,7 @@ function finish() {
 }
 function about() {
   const link = (text, url) => { const a = make("a", "", text); a.href = url; return a; };
-  return make("div", "about", make("p", "", "Betty Shannon was a mathematician at Bell Labs. She also did much of the wiring for Theseus, the mechanical mouse that learned its way through a maze. The passage is from Raymond Chandler's Pickup on Noon Street. ",
+  return make("div", "about", make("p", "", "Betty Shannon was a mathematician at Bell Labs. She also did much of the wiring for Theseus, the mechanical mouse that learned its way through a maze. Betty's passage is from Raymond Chandler's Pickup on Noon Street. ",
     "Her guesses are on page 54 of ", link("Shannon's paper", "https://archive.org/details/bstj30-1-50"), "."),
     make("p", "", "GPT-2 is the largest one, with 1.5 billion parameters. It saw what you saw: letters and spaces. ", link("How we asked it", "https://github.com/ChannelMinusOne/betty"), "."));
 }
