@@ -3,7 +3,8 @@
 For every letter it adds up every way of cutting the unfinished word into pieces and leaves none out.
 Then it changes what we decided ourselves: capitals, punctuation, how the text starts.
 
-usage: python how_sure.py openai-community/gpt2 out.json
+usage: python how_sure.py openai-community/gpt2 out.json                 Betty's passage
+       python how_sure.py openai-community/gpt2 out.json daily.txt       other passages, small letters only
 """
 import copy
 import json
@@ -87,6 +88,17 @@ def play(text, start):
             close.append((round(float(best.values[0] - best.values[1]), 4), len(said) - 1, ABC[best.indices[0]], ABC[best.indices[1]], real))
     return said.upper(), sorted(close)
 
+
+if len(sys.argv) > 3:
+    result = []
+    for line in open(sys.argv[3]).read().split("\n"):
+        if line.strip():
+            text = line.strip().upper() + " "
+            said, _ = play(line.strip().lower(), [50256])
+            result.append(dict(text=text, said=said, right=sum(a == b for a, b in zip(said, text))))
+            print(f"{result[-1]['right']} of {len(text)}\n  {text}\n  {said}", flush=True)
+            json.dump(result, open(out, "w"), indent=0)
+    sys.exit()
 
 result, real = {}, PLAIN.upper() + " "
 for choice, (text, start) in CHOICES.items():

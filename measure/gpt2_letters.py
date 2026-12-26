@@ -83,14 +83,14 @@ def pieces(word):
 LETTERS = " abcdefghijklmnopqrstuvwxyz"
 goes_on = {}  # prefix -> (token ids, index of the letter each of them continues with)
 for token, i in vocab.items():
-    s = token.replace("Ġ", " ").replace("Ċ", "\n").lower()
+    s = token.replace("Ġ", " ").replace("Ċ", "\n")
     if i == 50256:
         continue
     for apostrophe in ("'", "âģ", "âĢĻ"):  # it's -> its
         if s.startswith(apostrophe) and s[len(apostrophe):] in ("s", "t", "re", "ve", "m", "ll", "d"):
             s = s[len(apostrophe):]
     for n in range(len(s)):
-        c = s[n]
+        c = s[n].lower()                                    # the letters told so far are small, the next one may be a capital
         if not (n == 0 or s[:n].lstrip(" ").isalpha() or s[:n] == " "):
             break
         if c in LETTERS[1:]:
