@@ -1,9 +1,9 @@
 """Plays Shannon's letter game with GPT-2. The model sees what a player sees: small letters and spaces, nothing else.
 
 GPT-2 predicts pieces of words, not letters. For every letter this adds up the chances of all pieces that would
-continue the text with it, over every way of cutting the unfinished word into pieces (ways with less than a 200th of
-the total are left out). Its guess is the letter with the largest sum. A comma or a full stop after a
-word counts as a space, because that is what a player sees.
+continue the text with it, over every way of cutting the unfinished word into pieces (ways with less than a
+ten-thousandth of the total are left out; how_sure.py leaves none out). Its guess is the letter with the largest
+sum. A comma or a full stop after a word counts as a space, because that is what a player sees.
 
 usage: python gpt2_letters.py MODEL_FOLDER passages.txt out.json      (one passage per line; needs only numpy)
 """
@@ -104,41 +104,40 @@ def play(text):
     """The guess and the probability of the right letter, for every letter of the text."""
     text = text.strip().lower() + " "
     guesses, chances = [], []
-    word, known = "", {(): run([50256], None)}              # the unfinished word with its leading space; what follows each way of cutting it
+    typed, known = "", {(): run([50256], None)}             # the unfinished word; what follows each way of cutting it
+    leads = ("", " ")                                       # the very first word may come with or without a space before it
     for real in text:
         p, total = np.zeros(27), 0.0
-        paths = [(0.0, 0, ())]                              # (minus log-probability, letters covered, pieces so far), likeliest first
+        paths = [(0.0, 0, (), lead) for lead in leads]      # (minus log-probability, letters covered, pieces so far, space), likeliest first
         while paths:
-            cost, at, path = heapq.heappop(paths)
-            if math.exp(-cost) < total / 200:
+            cost, at, path, lead = heapq.heappop(paths)
+            if math.exp(-cost) < total / 10000:
                 break
             if path not in known:
                 known[path] = run([path[-1]], known[path[:-1]][1])
-            z, rest = known[path][0], word[at:]
+            z, word = known[path][0], lead + typed
+            rest = word[at:]
             if rest in goes_on:
                 ids, to = goes_on[rest]
                 p += np.bincount(to, np.exp(z[ids] - cost), 27)
-            if word == "" and not path:                     # the very first word may come with or without a space
-                ids, to = goes_on[" "]
-                p += np.bincount(to, np.exp(z[ids]), 27)
             total = p.sum()
             for end in range(at + 1, len(word) + 1):
                 t = vocab.get(word[at:end].replace(" ", "Ġ"))
                 if t is not None and word[at:end] != " ":
-                    heapq.heappush(paths, (cost - z[t], end, path + (t,)))
-        if word in ("", " "):                               # a word has to start with a letter
+                    heapq.heappush(paths, (cost - z[t], end, path + (t,), lead))
+        if not typed:                                       # a word has to start with a letter
             p[0] = 0
         p /= p.sum()
         guesses.append(LETTERS[int(p.argmax())])
         chances.append(max(float(p[LETTERS.index(real)]), 1e-6))
         if real == " ":
-            cut = tuple(pieces(word))
+            cut = tuple(pieces(leads[0] + typed))
             for n in range(1, len(cut) + 1):
                 if cut[:n] not in known:
                     known[cut[:n]] = run([cut[n - 1]], known[cut[:n - 1]][1])
-            word, known = " ", {(): known[cut]}
+            typed, leads, known = "", (" ",), {(): known[cut]}
         else:
-            word += real
+            typed += real
     return "".join(guesses), chances
 
 
