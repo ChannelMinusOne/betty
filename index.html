@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Betty got 89</title>
+<meta name="description" content="In 1950 Betty Shannon guessed a detective story one letter at a time and got 89 of 129. Language models are still trained on that game. Your turn.">
+<meta property="og:title" content="Betty got 89 of 129. GPT-2 gets 83.">
+<meta property="og:description" content="Shannon's guessing game from 1950, on the same passage. Your turn.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://channelminusone.github.io/betty/">
+<meta property="og:image" content="https://channelminusone.github.io/betty/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@ChannelMinusOne">
+<link rel="preload" href="courier-regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><i class="bars" aria-hidden="true"></i><a href="https://x.com/ChannelMinusOne">CH −1</a><button id="stop" type="button" hidden>Stop here</button></header>
+<main>
+<section id="intro"></section>
+<section id="paper" aria-label="The passage so far">
+<p id="score"><span>You <b id="mine">0</b></span><span class="rival"><i id="who"></i> <b id="theirs">0</b></span><span id="left"></span></p>
+<div id="text"></div>
+</section>
+<p id="say" aria-live="assertive"></p>
+<section id="keys" aria-label="Keyboard"></section>
+<section id="end" hidden></section>
+</main>
+<script src="passages.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

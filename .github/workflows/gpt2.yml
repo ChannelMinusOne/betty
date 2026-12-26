@@ -1,0 +1,35 @@
+# All four sizes of GPT-2 play Betty's passage and the 63 daily ones.
+name: GPT-2 plays
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  play:
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [gpt2, gpt2-medium, gpt2-large, gpt2-xl]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install numpy==2.3.5
+      - name: fetch ${{ matrix.model }}
+        run: |
+          mkdir model && cd model
+          for f in config.json vocab.json merges.txt model.safetensors; do
+            curl -sSfL --retry 5 -o $f https://huggingface.co/openai-community/${{ matrix.model }}/resolve/main/$f
+          done
+          sha256sum *; df -h / | tail -1; free -g | head -2
+      - name: Betty's passage
+        run: python measure/gpt2_letters.py model measure/betty.txt betty-${{ matrix.model }}.json
+      - name: the daily passages
+        run: python measure/gpt2_letters.py model measure/daily.txt daily-${{ matrix.model }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.model }}
+          path: "*.json"
