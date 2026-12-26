@@ -58,7 +58,7 @@ pip install numpy
 python measure/gpt2_letters.py FOLDER measure/betty.txt out.json
 ```
 
-[how_sure.py](measure/how_sure.py) is a second program for the same thing, written separately and with another library. The two make the same guess at every letter of Betty's passage. All results are in [measure/results](measure/results), all runs in the [Actions](https://github.com/ChannelMinusOne/betty/actions) tab.
+[how_sure.py](measure/how_sure.py) is a second program for the same thing, written separately and with another library. The two make the same guess at every letter of Betty's passage, and with the small model at all 4,354 letters of the daily passages too. All results are in [measure/results](measure/results), all runs in the [Actions](https://github.com/ChannelMinusOne/betty/actions) tab.
 
 **We had it wrong at first.** Our first program gave 83 for the small model and 89 for the largest, which would have been a draw. It had two mistakes: it looked for the first word only without a space in front of it, and it counted some pieces with capitals as if they were in small letters. The second program found them.
 
