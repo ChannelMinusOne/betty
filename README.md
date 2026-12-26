@@ -64,7 +64,7 @@ python measure/gpt2_letters.py FOLDER measure/betty.txt out.json
 
 ## The daily passages
 
-63 sentences of 60 to 80 letters from 25 detective novels, 1868 to 1930, all from [Project Gutenberg](https://www.gutenberg.org). The list with books and authors is [daily.tsv](measure/daily.tsv). If you want the days to stay a surprise, don't open it.
+63 sentences of 59 to 79 letters from 25 detective novels, 1868 to 1930, all from [Project Gutenberg](https://www.gutenberg.org). The list with books and authors is [daily.tsv](measure/daily.tsv). If you want the days to stay a surprise, don't open it.
 
 ## Before us
 
